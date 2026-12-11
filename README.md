@@ -4,6 +4,25 @@ RTMDet-Rotated-style detector that predicts oriented 2D boxes plus metric
 depth/size for parcels ("packages") in warehouse-ceiling-camera imagery, from
 a single grayscale image and known camera intrinsics.
 
+## What it produces
+
+![3D package detection with sizes](images/package_dims_3d.jpg)
+
+Three of the 19 real frames from the overhead camera `cam_000CDF0AD90F`
+(JAI GO-5000M, 5.70 m, looking straight down, no depth sensor). Green is the
+detected top face of the shipping unit, blue drops it to the floor through the
+camera geometry: together they are the 3D box the model predicts. The labels
+are the measured length, width and height in centimetres, next to a tape
+measure of the same unit.
+
+Over all 19 frames, with the `v567` checkpoint at `--tta --snap 15`:
+**MAE L 4.4 cm, W 4.7 cm, H 5.5 cm, 19/19 units detected**
+(`package_dims/tools/eval_real.py`; the figure itself is
+`package_dims/tools/render_3d_figure.py`). Height comes from the fixed-size
+DataMatrix label where there is one and from the head otherwise — the single
+45 cm height error is a frame without a label. Training data for that run is
+synthetic (`package_dims/README.md`); no real frame was trained on.
+
 ## What the model predicts, and why it is parameterised this way
 
 The head emits, densely per anchor point: `cls, cx, cy, w, h, sin_a, cos_a,
